@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PanSou 网盘搜索</title>
+<style>
+  :root{
+    --bg:#0d0f14; --card:#161922; --card2:#1b202b; --line:#262b38; --line2:#323847;
+    --fg:#e9ecf1; --mut:#8b93a3; --dim:#5f6675; --acc:#5b8cff; --acc-d:#3f6fe0;
+    --ok:#57d08a; --warn:#e0a85a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;
+    font:15px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#2b313f;border-radius:6px}
+  ::-webkit-scrollbar-thumb:hover{background:#39414f}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 22px 0;height:100vh;display:flex;flex-direction:column}
+  .wrap>*{flex:0 0 auto}
+  #results{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:40px}
+  .top{display:flex;align-items:flex-start;justify-content:space-between}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:23px;font-weight:600;margin:0;letter-spacing:.2px}
+  .ver{font-size:12px;color:var(--mut)}
+  .ver b{color:var(--acc);font-weight:600}
+  .sub{color:var(--dim);font-size:12.5px;margin:2px 0 18px}
+  .gear{background:transparent;border:0;color:var(--mut);font-size:20px;cursor:pointer;
+    width:38px;height:38px;border-radius:10px;transition:.15s}
+  .gear:hover{background:var(--card2);color:var(--fg)}
+  .bar{display:flex;gap:10px}
+  input[type=text]{flex:1;background:var(--card);border:1px solid var(--line);color:var(--fg);
+    padding:13px 16px;border-radius:12px;font-size:15.5px;outline:none;transition:.15s}
+  input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,140,255,.13)}
+  #go{background:var(--acc);color:#fff;border:0;padding:0 26px;border-radius:12px;font-size:15px;
+    font-weight:500;cursor:pointer;transition:.15s}
+  #go:hover{background:var(--acc-d)} #go:disabled{opacity:.5;cursor:default}
+  .opts{display:flex;gap:18px;align-items:center;margin:12px 2px 0;color:var(--mut);font-size:13.5px}
+  .opts label{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+  input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px}
+  #status{color:var(--mut);font-size:13px;margin-left:auto;white-space:nowrap}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modalbox{width:560px;max-width:90vw;max-height:86vh;overflow-y:auto;margin:0}
+  .modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .modalhead h3{margin:0}
+  .modalx{background:transparent;border:0;color:var(--mut);font-size:17px;cursor:pointer;width:32px;height:32px;border-radius:8px}
+  .modalx:hover{background:#262b38;color:var(--fg)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+  .chip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+    color:var(--mut);padding:6px 13px;border-radius:20px;font-size:13px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--line2);color:var(--fg)}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .chip .dot{width:8px;height:8px;border-radius:50%}
+  .chip .n{font-size:12px;opacity:.8}
+
+  .group{margin:10px 0 24px}
+  .ghead{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:15.5px;font-weight:600}
+  .ghead .dot{width:10px;height:10px;border-radius:50%}
+  .ghead .cnt{font-size:12px;color:var(--mut);font-weight:400;background:var(--card2);
+    padding:1px 9px;border-radius:20px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 16px;
+    margin-bottom:9px;transition:.15s}
+  .item:hover{border-color:var(--line2);background:var(--card2)}
+  .item .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+  .date{background:#202632;color:#82d6a0;font-size:11px;padding:2px 8px;border-radius:6px}
+  .src{background:#202632;color:#8ea6e0;font-size:11px;padding:2px 8px;border-radius:6px}
+  .note{font-size:14px;line-height:1.5;word-break:break-all;color:var(--fg)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .row a{color:var(--acc);text-decoration:none;font-size:12.5px;word-break:break-all}
+  .row a:hover{text-decoration:underline}
+  .pwd{color:var(--warn);font-size:12px;background:#26201a;padding:2px 8px;border-radius:6px}
+  .copy{background:#262b38;color:var(--fg);border:0;padding:5px 12px;font-size:12px;border-radius:7px;
+    cursor:pointer;transition:.15s} .copy:hover{background:#323847}
+  .empty{color:var(--dim);text-align:center;padding:54px 0;font-size:14px}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0 4px}
+  .panel h3{font-size:15px;font-weight:600;margin:0 0 14px}
+  .fld{font-size:12.5px;color:var(--mut);margin-bottom:5px}
+  .panel input[type=text],.panel textarea{width:100%;background:#0f1218;border:1px solid var(--line);
+    color:var(--fg);border-radius:9px;padding:9px 11px;font-size:12.5px;outline:none}
+  .panel input[type=text]:focus,.panel textarea:focus{border-color:var(--acc)}
+  .panel textarea{resize:vertical;line-height:1.5}
+  .prow{display:flex;gap:14px;margin-bottom:14px} .prow>div{flex:1}
+  .btn{border:0;border-radius:9px;padding:9px 18px;font-size:13.5px;cursor:pointer;transition:.15s}
+  .btn-p{background:var(--acc);color:#fff} .btn-p:hover{background:var(--acc-d)}
+  .btn-s{background:#262b38;color:var(--fg)} .btn-s:hover{background:#323847}
+  .mb14{margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand"><h1>🔍 PanSou 网盘搜索</h1><span class="ver"><b>v1.0</b> · by SIM</span></div>
+      <div class="sub">桌面版 · 聚合 TG 频道与资源站插件，仅做搜索聚合，不存储任何资源</div>
+    </div>
+    <button id="gear" class="gear" title="设置">⚙</button>
+  </div>
+
+  <div class="bar">
+    <input id="kw" type="text" placeholder="输入关键词，回车搜索（关键词越短召回越全，例如：脱口秀、庆余年）" autofocus>
+    <button id="go">搜索</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="refresh" checked> 强制刷新（重新全网搜；关掉则秒读缓存）</label>
+    <label><input type="checkbox" id="showMagnet"> 显示磁力链接</label>
+    <span id="status"></span>
+  </div>
+
+  <div id="chips" class="chips" style="display:none"></div>
+  <div id="results"></div>
+</div>
+
+<div id="settings" class="modal" style="display:none">
+  <div class="panel modalbox">
+    <div class="modalhead"><h3>⚙ 设置</h3><button id="s_close" class="modalx" title="关闭">✕</button></div>
+    <div class="fld">代理地址（搜 TG 频道必需，需保持 Clash/v2ray 等开启；留空则不走代理）
+      <button id="s_detect" class="btn btn-s" style="padding:3px 10px;font-size:12px;margin-left:8px">自动检测</button></div>
+    <input id="s_proxy" type="text" placeholder="http://127.0.0.1:7890" class="mb14">
+    <div class="fld">异步等待 / 搜索深度（秒，对 TG 和插件统一生效，越大越全越慢）</div>
+    <input id="s_timeout" type="text" placeholder="10" class="mb14">
+    <div class="fld">TG 频道（逗号分隔，可自由增删/粘贴导入）
+      <button id="s_check" class="btn btn-s" style="padding:3px 10px;font-size:12px;margin-left:8px">体检活跃度</button></div>
+    <textarea id="s_channels" rows="3" class="mb14" style="margin-top:5px"></textarea>
+    <div id="s_checkres" style="font-size:12px;color:var(--mut);margin:-8px 0 14px"></div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:14px">资源站插件已内置并固定启用全部，无需配置。</div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button id="s_save" class="btn btn-p">保存</button>
+      <button id="s_restart" class="btn btn-s">保存并重启应用</button>
+      <span id="s_msg" style="font-size:13px;color:var(--ok)"></span>
+    </div>
+  </div>
+</div>
+<script>
+const API="/api/search";
+const VERSION="v1.0";
+const TYPE_NAME={quark:"夸克网盘",baidu:"百度网盘",aliyun:"阿里云盘",uc:"UC网盘",mobile:"移动云盘",
+  tianyi:"天翼云盘",xunlei:"迅雷云盘",pikpak:"PikPak","115":"115网盘","123":"123云盘",
+  magnet:"磁力链接",ed2k:"电驴",others:"其它"};
+const TYPE_COLOR={quark:"#6b5bff",baidu:"#2a7fff",aliyun:"#ff7a3c",uc:"#ff5a8a",mobile:"#00b3a4",
+  tianyi:"#e23c6b",xunlei:"#2aa0ff",pikpak:"#00c2a8","115":"#f5a623","123":"#7c4dff",
+  magnet:"#9aa0aa",ed2k:"#9aa0aa",others:"#8b93a3"};
+const $=id=>document.getElementById(id);
+const kw=$("kw"),go=$("go"),statusEl=$("status"),box=$("results"),chipsEl=$("chips");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function fmtDate(s){ if(!s)return""; const t=Date.parse(s); if(isNaN(t))return""; const d=new Date(t);
+  return d.getFullYear()<2000?"":d.toISOString().slice(0,10); }
+function tval(s){ const t=Date.parse(s); return isNaN(t)?0:t; }
+function hiddenTypes(){ return $("showMagnet").checked?[]:["magnet","ed2k"]; }
+function srcLabel(s){ if(!s)return""; if(s.startsWith("tg:"))return"频道·"+s.slice(3);
+  if(s.startsWith("plugin:"))return"插件·"+s.slice(7); return s; }
+function dot(type){ return `<span class="dot" style="background:${TYPE_COLOR[type]||'#888'}"></span>`; }
+
+let state={groups:{},secs:0,active:null};
+let curReq=0;
+async function fetchSearch(q,refresh){
+  const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({kw:q,refresh,res:"merge"})});
+  return res.json();
+}
+async function search(){
+  const q=kw.value.trim(); if(!q)return;
+  const myReq=++curReq;
+  go.disabled=true; box.innerHTML=""; chipsEl.style.display="none";
+  const refresh=$("refresh").checked;
+  statusEl.textContent=refresh?"搜索中…（约 10 秒，TG 与主力插件结果都在这一步）":"读取缓存中…";
+  const t0=Date.now();
+  try{
+    const data=await fetchSearch(q,refresh);
+    if(myReq!==curReq)return;
+    setData(data,((Date.now()-t0)/1000).toFixed(1));
+  }catch(e){ statusEl.textContent="请求失败："+e.message+"（确认 PanSou 在运行）"; }
+  finally{ if(myReq===curReq)go.disabled=false; }
+}
+
+function setData(data,secs){
+  const d=data.data||{};
+  const g=d.merged_by_type||{};
+  Object.keys(g).forEach(t=>g[t].sort((a,b)=>tval(b.datetime)-tval(a.datetime)));
+  state={groups:g,secs,active:null};
+  paint();
+}
+
+function paint(){
+  const g=state.groups, hide=hiddenTypes();
+  let types=Object.keys(g).filter(t=>!hide.includes(t));
+  types.sort((a,b)=>tval(g[b][0]&&g[b][0].datetime)-tval(g[a][0]&&g[a][0].datetime));
+  const total=types.reduce((s,t)=>s+g[t].length,0);
+  if(state.active&&!types.includes(state.active)) state.active=null;
+  const magNote=hide.length?"（已隐藏磁力）":"";
+  statusEl.textContent=`共 ${total} 条结果${magNote} · 用时 ${state.secs}s`;
+  if(!total){ chipsEl.style.display="none";
+    box.innerHTML='<div class="empty">没有结果。换个更短的关键词试试（如只搜剧名主干）；若一直为空，可能是代理未开启。</div>'; return; }
+
+  // 网盘类型切换栏
+  let chips=`<div class="chip ${state.active===null?'on':''}" data-t="__all">全部 <span class="n">${total}</span></div>`;
+  chips+=types.map(t=>`<div class="chip ${state.active===t?'on':''}" data-t="${t}">${dot(t)}${TYPE_NAME[t]||t} <span class="n">${g[t].length}</span></div>`).join("");
+  chipsEl.innerHTML=chips; chipsEl.style.display="flex";
+  chipsEl.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    const t=c.dataset.t; state.active=(t==="__all")?null:t;
+    box.scrollTop=0;   // 切换前先把结果区归位到顶部，避免跳动
+    paint();
+  });
+
+  const show=state.active?[state.active]:types;
+  box.innerHTML=show.map(type=>{
+    const list=g[type]||[];
+    const items=list.map(it=>{
+      const dt=fmtDate(it.datetime), date=dt?`<span class="date">${dt}</span>`:"";
+      const src=srcLabel(it.source), srcb=src?`<span class="src">${src}</span>`:"";
+      const pwd=it.password?`<span class="pwd">提取码 ${it.password}</span>`:"";
+      const note=(it.note||"(无标题)").replace(/</g,"&lt;");
+      return `<div class="item"><div class="meta">${date}${srcb}</div>
+        <div class="note">${note}</div>
+        <div class="row"><a href="${it.url}" target="_blank" rel="noreferrer">${it.url}</a>
+        ${pwd}<button class="copy" data-u="${it.url}">复制</button></div></div>`;
+    }).join("");
+    const head=state.active?"":`<div class="ghead">${dot(type)}${TYPE_NAME[type]||type}<span class="cnt">${list.length}</span></div>`;
+    return `<div class="group">${head}${items}</div>`;
+  }).join("");
+  box.querySelectorAll(".copy").forEach(b=>b.onclick=()=>{
+    navigator.clipboard.writeText(b.dataset.u); b.textContent="已复制"; setTimeout(()=>b.textContent="复制",1200);
+  });
+}
+
+go.onclick=search;
+kw.addEventListener("keydown",e=>{ if(e.key==="Enter")search(); });
+$("showMagnet").addEventListener("change",()=>{ if(Object.keys(state.groups).length)paint(); });
+
+// ===== 设置弹窗 =====
+const panel=$("settings");
+function closePanel(){ panel.style.display="none"; }
+$("s_close").onclick=closePanel;
+panel.onclick=e=>{ if(e.target===panel) closePanel(); };   // 点背景关闭
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&panel.style.display!=="none") closePanel(); });
+$("gear").onclick=async()=>{
+  if(panel.style.display==="none"){
+    try{
+      const c=await (await fetch("/api/appconfig")).json();
+      $("s_proxy").value=c.proxy||""; $("s_timeout").value=c.async_response_timeout||"10";
+      $("s_channels").value=c.channels||"";
+    }catch(e){ $("s_msg").textContent="读取配置失败:"+e.message; }
+    panel.style.display="flex";
+  } else panel.style.display="none";
+};
+$("s_detect").onclick=async()=>{
+  $("s_msg").textContent="检测中…";
+  try{
+    const r=await (await fetch("/api/detectproxy",{method:"POST"})).json();
+    if(r.proxy){ $("s_proxy").value=r.proxy; $("s_msg").textContent="检测到代理："+r.proxy; }
+    else $("s_msg").textContent="未检测到本机代理，请手动填写";
+  }catch(e){ $("s_msg").textContent="检测失败:"+e.message; }
+};
+function collectCfg(){
+  return { proxy:$("s_proxy").value.trim(), async_response_timeout:$("s_timeout").value.trim(),
+    channels:$("s_channels").value.trim().replace(/\s+/g,"") };
+}
+async function saveCfg(){
+  const r=await fetch("/api/appconfig",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(collectCfg())});
+  return r.ok;
+}
+$("s_save").onclick=async()=>{ $("s_msg").textContent="保存中…"; $("s_msg").textContent=(await saveCfg())?"已保存，重启后生效":"保存失败"; };
+$("s_restart").onclick=async()=>{
+  $("s_msg").textContent="保存中…";
+  if(await saveCfg()){ $("s_msg").textContent="正在重启…窗口稍后自动刷新";
+    fetch("/api/restart",{method:"POST"}).catch(()=>{}); setTimeout(()=>location.reload(),4500);
+  } else $("s_msg").textContent="保存失败";
+};
+$("s_check").onclick=async()=>{
+  const chs=$("s_channels").value.trim().replace(/\s+/g,""); if(!chs)return;
+  $("s_checkres").textContent="体检中…（逐个抓取，请稍候）";
+  try{
+    const r=await (await fetch("/api/channelcheck",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channels:chs})})).json();
+    const alive=r.alive||[],dead=r.dead||[];
+    $("s_checkres").innerHTML=`活跃 <b style="color:var(--ok)">${alive.length}</b>，失效 <b style="color:#e08a8a">${dead.length}</b>`+
+      (dead.length?` ｜ 失效：${dead.join(", ")} <button id="s_clean" class="btn btn-s" style="padding:2px 9px;font-size:12px">清除失效</button>`:"");
+    const cl=$("s_clean"); if(cl)cl.onclick=()=>{ $("s_channels").value=alive.join(","); $("s_checkres").textContent=`已保留 ${alive.length} 个活跃频道，记得点保存`; };
+  }catch(e){ $("s_checkres").textContent="体检失败:"+e.message; }
+};
+</script>
+</body>
+</html>
