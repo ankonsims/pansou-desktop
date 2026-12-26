@@ -92,7 +92,7 @@
 <div class="wrap">
   <div class="top">
     <div>
-      <div class="brand"><h1>🔍 PanSou 网盘搜索</h1><span class="ver"><b>v1.0</b> · by SIM</span></div>
+      <div class="brand"><h1>🔍 PanSou 网盘搜索</h1><span class="ver"><b>v2.0</b> · by SIM</span></div>
       <div class="sub">桌面版 · 聚合 TG 频道与资源站插件，仅做搜索聚合，不存储任何资源</div>
     </div>
     <button id="gear" class="gear" title="设置">⚙</button>
@@ -124,7 +124,7 @@
       <button id="s_check" class="btn btn-s" style="padding:3px 10px;font-size:12px;margin-left:8px">体检活跃度</button></div>
     <textarea id="s_channels" rows="3" class="mb14" style="margin-top:5px"></textarea>
     <div id="s_checkres" style="font-size:12px;color:var(--mut);margin:-8px 0 14px"></div>
-    <div style="font-size:12px;color:var(--dim);margin-bottom:14px">资源站插件已内置并固定启用全部，无需配置。</div>
+    <div id="s_sources" style="font-size:12px;color:var(--dim);margin-bottom:14px">资源站插件已内置并固定启用全部，无需配置。</div>
     <div style="display:flex;gap:10px;align-items:center">
       <button id="s_save" class="btn btn-p">保存</button>
       <button id="s_restart" class="btn btn-s">保存并重启应用</button>
@@ -134,7 +134,7 @@
 </div>
 <script>
 const API="/api/search";
-const VERSION="v1.0";
+const VERSION="v2.0";
 const TYPE_NAME={quark:"夸克网盘",baidu:"百度网盘",aliyun:"阿里云盘",uc:"UC网盘",mobile:"移动云盘",
   tianyi:"天翼云盘",xunlei:"迅雷云盘",pikpak:"PikPak","115":"115网盘","123":"123云盘",
   magnet:"磁力链接",ed2k:"电驴",others:"其它"};
@@ -241,6 +241,9 @@ $("gear").onclick=async()=>{
       const c=await (await fetch("/api/appconfig")).json();
       $("s_proxy").value=c.proxy||""; $("s_timeout").value=c.async_response_timeout||"10";
       $("s_channels").value=c.channels||"";
+      const h=await (await fetch("/api/health")).json();
+      $("s_sources").innerHTML=`当前搜索源：<b style="color:var(--fg)">${h.channels_count||0}</b> 个 TG 频道 + <b style="color:var(--fg)">${h.plugin_count||0}</b> 个资源站插件（内置全集，固定启用）`+
+        (h.tg&&h.tg.reachable===false?`<br><span style="color:#e08a8a">TG 不可达：${h.tg.reason||"请检查代理"}</span>`:"");
     }catch(e){ $("s_msg").textContent="读取配置失败:"+e.message; }
     panel.style.display="flex";
   } else panel.style.display="none";

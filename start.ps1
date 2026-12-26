@@ -3,12 +3,11 @@ $dir = $PSScriptRoot
 
 $env:PORT = "8888"
 
-# TG 频道（已体检，只保留当前活跃且在发网盘链接的频道，2026-06 实测）
-$env:CHANNELS = "tianyifc,yp123pan,xx123pan,yoyokuakeduanju,yydf_hzl,ucquark,Aliyun_4K_Movies,XiangxiuNBB,PanjClub,ucwpzy,shareAliyun,yunpanuc,yunpanxunlei,yunpanx,baicaoZY,leoziyuan,yingshifenxiang123,taoxgzy,Quark_Movies,vip115hot,gotopan,ysxb48,zyfb123,txtyzy,yunpan189,peccxinpd,bdwpzhpd,Q66Share,wp123zy,cloudtianyi,yunpan139"
+# TG 频道（同步上游 docker-compose.yml 默认 111 个频道）
+$env:CHANNELS = "tgsearchers7,Aliyun_4K_Movies,yunpanx,yp123pan,yunpanxunlei,tianyifc,peccxinpd,gotopan,PanjClub,baicaoZY,MCPH02,MCPH03,bdwpzhpd,Q66Share,ucwpzy,shareAliyun,Quark_Movies,XiangxiuNBB,ucquark,xx123pan,yingshifenxiang123,zyfb123,Lsp115,taoxgzy,Channel_Shares_115,vip115hot,wp123zy,yunpan139,yunpan189,yunpanuc,yydf_hzl,leoziyuan,yoyokuakeduanju,TG654TG,QukanMovie,yeqingjie_GJG666,movielover8888_film3,Baidu_netdisk,D_wusun,FLMdongtianfudi,KaiPanshare,rjyxfx,PikPak_Share_Channel,newproductsourcing,QuarkFree,yunpanNB,kkdj001,xxzlzn,pxyunpanxunlei,jxwpzy,kuakedongman,xiangnikanj,solidsexydoll,guoman4K,zdqxm,kduanju,cilidianying,CBduanju,SharePanFilms,dzsgx,BooksRealm,douerpan,Netdisk_Movies,yunpanquark,ciliziyuanku,jzmm_123pan,wpan8,mqte5,regengguangya,regeng115,regeng123,yy80986098,pan_guangya,guangyapan_episode,guangya_hdhive,guangyapindao,quark_res,domgmingapk,dianying4k,tgbokee,ucshare,gokuapan,WFYSFX03,gimy100,gimy115iso,fcij5,xvth5,xuexiziliaobaibaoku,phzvip,jdbigdiscount,youxigs,zhoulanziyuan,seedhub_pro,jnjy_5,xxziliao,wpzyk,ruanjianfenxiang77,jpnd5,XunLeiPinDao,a123fxme,WPpindao,kuyupan,djya5,zh_vip,gdsharing,guangyaya2026,alyp_17362,baidyunpan,yunpans,rbzhwpzy,Panzi88com"
 
-# 启用的资源站插件 —— 全部 90 个（不设此变量则一个都不启用）
-# 已剔除纯磁力/BT 插件(nyaa,thepiratebay,u3c3,yuhuage)——噪音大且拖慢搜索
-$env:ENABLED_PLUGINS = "ahhhhfs,aikanzy,alupan,ash,bixin,cldi,clmao,clxiong,cyg,daishudj,ddys,discourse,djgou,duanjuw,duoduo,dyyj,dyyjpro,erxiao,feikuai,fox4k,gaoqing888,gying,haisou,hdmoli,hdr4k,huban,hunhepan,javdb,jikepan,jsnoteclub,jupansou,jutoushe,kkmao,kkv,labi,leijing,libvio,lingjisp,lou1,meitizy,melost,miaoso,mikuclub,mizixing,muou,nsgame,ouge,pan666,panlian,pansearch,panta,panwiki,panyq,panzun,pianku,pioz,qingying,qiwei,qqpd,quark4k,quarksoo,quarktv,qupanshe,qupansou,sdso,shandian,sousou,susu,wanou,weibo,wuji,xb6v,xdpan,xdyh,xiaoji,xiaozhang,xinjuc,xuexizhinan,xys,yiove,ypfxw,yulinshufa,yunso,yunsou,zhizhen,zxzj"
+# 启用的资源站插件 —— 与上游 main.go 空导入全集一致（75 个）
+$env:ENABLED_PLUGINS = "488run,5266ys,aipan,btbtlb,buerchen,cldi,clmao,clxiong,cyg,diduan,djgou,duanjuw,duoduo,dy4k,dygang,dyyj,dyyjpro,erxiaopan,feikuai,gaoqing888,gying,haitunsou,hdmoli,hjzhencai,huban,hunhepan,ikantv,jsnoteclub,jutoushe,kkv,kpkuang,labi,leso,libvio,lingjisp,lou1,meitizy,melost,miosou,muou,nsgame,nyaa,ouge,pan365,panlian,pansearch,qiwei,qqpd,quark4k,quarkres,quarksoo,quarktv,rrbt,shandian,sopanya,sousou,susu,thepiratebay,ting77,u3c3,wanou,weibo,woniu,xb6v,xdpan,xiaokupan,xiaoyu,xiaozhang,yingso,yulinshufa,yunso,yunsou,zhizhen,zlxapp,zxzj"
 
 # 关键：异步插件等待时间调大，否则首次搜索常常只返回 0 条并被缓存
 # 前台等待 10 秒（重要结果前 5-8 秒就到；慢插件拖尾的边角料让后台继续补到缓存）
@@ -21,6 +20,4 @@ $env:PLUGIN_TIMEOUT = "30"
 $env:PROXY = "http://127.0.0.1:7890"
 
 Write-Host "PanSou 启动中： http://localhost:$($env:PORT)" -ForegroundColor Green
-Write-Host "搜索页面：用浏览器打开 $dir\index.html" -ForegroundColor Green
-Start-Process "$dir\index.html"
-& "$dir\pansou.exe"
+& "$dir\PanSou.exe"

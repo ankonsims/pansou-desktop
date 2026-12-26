@@ -32,27 +32,31 @@ import (
 //go:embed index.html
 var webFS embed.FS
 
-// fullPluginList 内置的资源站插件清单——对用户内化，不在设置界面暴露。
-// 插件是编译期注册的内部代号，与真实网站名不直接对应，用户无法凭名称做出有意义的取舍，
-// 因此固定启用全集，不作为可配置项，也不写入/读取 config.json。
-const fullPluginList = "ahhhhfs,aikanzy,alupan,ash,bixin,cldi,clmao,clxiong,cyg,daishudj,ddys,discourse,djgou,duanjuw,duoduo,dyyj,dyyjpro,erxiao,feikuai,fox4k,gaoqing888,gying,haisou,hdmoli,hdr4k,huban,hunhepan,javdb,jikepan,jsnoteclub,jupansou,jutoushe,kkmao,kkv,labi,leijing,libvio,lingjisp,lou1,meitizy,melost,miaoso,mikuclub,mizixing,muou,nsgame,ouge,pan666,panlian,pansearch,panta,panwiki,panyq,panzun,pianku,pioz,qingying,qiwei,qqpd,quark4k,quarksoo,quarktv,qupanshe,qupansou,sdso,shandian,sousou,susu,wanou,weibo,wuji,xb6v,xdpan,xdyh,xiaoji,xiaozhang,xinjuc,xuexizhinan,xys,yiove,ypfxw,yulinshufa,yunso,yunsou,zhizhen,zxzj"
+// fullPluginList 内置的资源站插件清单——与上游 main.go 空导入的插件全集保持同步，
+// 对用户内化，不在设置界面暴露。插件是编译期注册的内部代号，固定启用全集。
+const fullPluginList = "488run,5266ys,aipan,btbtlb,buerchen,cldi,clmao,clxiong,cyg,diduan,djgou,duanjuw,duoduo,dy4k,dygang,dyyj,dyyjpro,erxiaopan,feikuai,gaoqing888,gying,haitunsou,hdmoli,hjzhencai,huban,hunhepan,ikantv,jsnoteclub,jutoushe,kkv,kpkuang,labi,leso,libvio,lingjisp,lou1,meitizy,melost,miosou,muou,nsgame,nyaa,ouge,pan365,panlian,pansearch,qiwei,qqpd,quark4k,quarkres,quarksoo,quarktv,rrbt,shandian,sopanya,sousou,susu,thepiratebay,ting77,u3c3,wanou,weibo,woniu,xb6v,xdpan,xiaokupan,xiaoyu,xiaozhang,yingso,yulinshufa,yunso,yunsou,zhizhen,zlxapp,zxzj"
 
 // 默认配置（首次运行写入 config.json，保证开箱即用）。仅保留用户真正能做出有意义判断的项。
+// channels 同步自上游 docker-compose.yml 的默认 CHANNELS（111 个 TG 频道）。
 var defaultConfig = map[string]string{
-	"port":                   "8888",
-	"proxy":                  "http://127.0.0.1:7890",
-	"async_response_timeout": "10",
-	"plugin_timeout":         "30",
-	"channels":               "tianyifc,yp123pan,xx123pan,yoyokuakeduanju,yydf_hzl,ucquark,Aliyun_4K_Movies,XiangxiuNBB,PanjClub,ucwpzy,shareAliyun,yunpanuc,yunpanxunlei,yunpanx,baicaoZY,leoziyuan,yingshifenxiang123,taoxgzy,Quark_Movies,vip115hot,gotopan,ysxb48,zyfb123,txtyzy,yunpan189,peccxinpd,bdwpzhpd,Q66Share,wp123zy,cloudtianyi,yunpan139",
+	"port":                               "8888",
+	"proxy":                              "http://127.0.0.1:7890",
+	"async_response_timeout":             "10",
+	"plugin_timeout":                     "30",
+	"tg_channel_timeout_seconds":         "12",
+	"tg_channel_request_timeout_seconds": "12",
+	"channels":                           "tgsearchers7,Aliyun_4K_Movies,yunpanx,yp123pan,yunpanxunlei,tianyifc,peccxinpd,gotopan,PanjClub,baicaoZY,MCPH02,MCPH03,bdwpzhpd,Q66Share,ucwpzy,shareAliyun,Quark_Movies,XiangxiuNBB,ucquark,xx123pan,yingshifenxiang123,zyfb123,Lsp115,taoxgzy,Channel_Shares_115,vip115hot,wp123zy,yunpan139,yunpan189,yunpanuc,yydf_hzl,leoziyuan,yoyokuakeduanju,TG654TG,QukanMovie,yeqingjie_GJG666,movielover8888_film3,Baidu_netdisk,D_wusun,FLMdongtianfudi,KaiPanshare,rjyxfx,PikPak_Share_Channel,newproductsourcing,QuarkFree,yunpanNB,kkdj001,xxzlzn,pxyunpanxunlei,jxwpzy,kuakedongman,xiangnikanj,solidsexydoll,guoman4K,zdqxm,kduanju,cilidianying,CBduanju,SharePanFilms,dzsgx,BooksRealm,douerpan,Netdisk_Movies,yunpanquark,ciliziyuanku,jzmm_123pan,wpan8,mqte5,regengguangya,regeng115,regeng123,yy80986098,pan_guangya,guangyapan_episode,guangya_hdhive,guangyapindao,quark_res,domgmingapk,dianying4k,tgbokee,ucshare,gokuapan,WFYSFX03,gimy100,gimy115iso,fcij5,xvth5,xuexiziliaobaibaoku,phzvip,jdbigdiscount,youxigs,zhoulanziyuan,seedhub_pro,jnjy_5,xxziliao,wpzyk,ruanjianfenxiang77,jpnd5,XunLeiPinDao,a123fxme,WPpindao,kuyupan,djya5,zh_vip,gdsharing,guangyaya2026,alyp_17362,baidyunpan,yunpans,rbzhwpzy,Panzi88com",
 }
 
 // config.json 的键 -> 对应的环境变量名
 var cfgEnvMap = map[string]string{
-	"port":                   "PORT",
-	"proxy":                  "PROXY",
-	"async_response_timeout": "ASYNC_RESPONSE_TIMEOUT",
-	"plugin_timeout":         "PLUGIN_TIMEOUT",
-	"channels":               "CHANNELS",
+	"port":                               "PORT",
+	"proxy":                              "PROXY",
+	"async_response_timeout":             "ASYNC_RESPONSE_TIMEOUT",
+	"plugin_timeout":                     "PLUGIN_TIMEOUT",
+	"tg_channel_timeout_seconds":         "TG_CHANNEL_TIMEOUT_SECONDS",
+	"tg_channel_request_timeout_seconds": "TG_CHANNEL_REQUEST_TIMEOUT_SECONDS",
+	"channels":                           "CHANNELS",
 }
 
 func configPath() string {
